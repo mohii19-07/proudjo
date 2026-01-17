@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sorry Message</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  height: 100vh;
+  background: linear-gradient(
+    to right,
+    #FFD700 0%,
+    #FFD700 50%,
+    #FFB6C1 50%,
+    #FFB6C1 100%
+  );
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+
+.container {
+  width: 92%;
+  max-width: 420px;
+  text-align: center;
+}
+
+.box {
+  background: #b11226;
+  color: #ffd1dc;
+  padding: 16px;
+  border-radius: 16px;
+  font-size: 15px;
+  line-height: 1.55;
+  height: 250px;
+  overflow-y: auto;
+  scroll-behavior: smooth;
+}
+
+button {
+  margin-top: 12px;
+  padding: 8px 18px;
+  font-size: 14px;
+  border: none;
+  border-radius: 12px;
+  background: #ffe1ea;
+  cursor: pointer;
+}
+
+.emoji {
+  position: absolute;
+  font-size: 24px;
+  animation: float 2s ease-in-out infinite alternate;
+}
+
+@keyframes float {
+  from { transform: translateY(0); }
+  to { transform: translateY(12px); }
+}
+
+.heart {
+  position: absolute;
+  font-size: 22px;
+  animation: burst 2s ease-out forwards;
+}
+
+@keyframes burst {
+  0% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: translateY(-120px) scale(1.6); }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <div id="box" class="box"></div>
+  <button id="btn" style="display:none;"></button>
+</div>
+
+<script>
+const box = document.getElementById("box");
+const btn = document.getElementById("btn");
+
+let userScrolling = false;
+
+/* detect user scroll */
+box.addEventListener("scroll", () => {
+  const nearBottom =
+    box.scrollHeight - box.scrollTop - box.clientHeight < 20;
+  userScrolling = !nearBottom;
+});
+
+/* typing + smart scroll */
+function typeText(text, speed, callback) {
+  box.innerHTML = "";
+  let i = 0;
+  const timer = setInterval(() => {
+    box.innerHTML += text.charAt(i);
+
+    if (!userScrolling) {
+      box.scrollTop = box.scrollHeight;
+    }
+
+    i++;
+    if (i >= text.length) {
+      clearInterval(timer);
+      if (callback) callback();
+    }
+  }, speed);
+}
+
+/* emoji helpers */
+function spawnEmojis(symbol, count) {
+  for (let i = 0; i < count; i++) {
+    const e = document.createElement("div");
+    e.className = "emoji";
+    e.innerText = symbol;
+    e.style.left = Math.random() * 90 + "%";
+    e.style.top = Math.random() * 70 + "%";
+    document.body.appendChild(e);
+  }
+}
+
+function clearEmojis() {
+  document.querySelectorAll(".emoji").forEach(e => e.remove());
+}
+
+function heartBurst() {
+  for (let i = 0; i < 20; i++) {
+    const h = document.createElement("div");
+    h.className = "heart";
+    h.innerText = "💞";
+    h.style.left = Math.random() * 100 + "%";
+    h.style.top = "60%";
+    document.body.appendChild(h);
+    setTimeout(() => h.remove(), 2000);
+  }
+}
+
+/* STEP 1 */
+spawnEmojis("😭", 10);
+typeText(
+"I am really, really sorry babyyy 😭💔\n\n" +
+"I know I hurt you and I truly regret it. Please believe me, it was never my intention to upset you. You mean a lot to me, more than I can ever explain.",
+70,
+() => {
+  setTimeout(() => {
+    btn.style.display = "inline-block";
+    btn.innerText = "Next please 🥺";
+  }, 4000);
+});
+
+/* STEP 2 */
+btn.onclick = () => {
+  clearEmojis();
+  btn.style.display = "none";
+  spawnEmojis("🙏", 10);
+
+  typeText(
+"I swear on my heart, I only talked to them because I wanted to talk to YOU.\n\n" +
+"There was nothing else, nothing wrong, nothing hidden. My only mistake was not explaining it properly.\n\n" +
+"Please don’t misunderstand me, jaan. Talking to you is what I want the most. 🙏",
+70,
+() => {
+  setTimeout(() => {
+    btn.style.display = "inline-block";
+    btn.innerText = "Please wait ❤️";
+  }, 6000);
+});
+};
+
+btn.addEventListener("click", step3, { once: true });
+
+function step3() {
+  clearEmojis();
+  btn.style.display = "none";
+
+  typeText(
+"Please forgive me, meri malkin ji 😔\n\n" +
+"When you don’t talk to me properly, my mood goes completely down.\n" +
+"Your silence hurts me more than anything else.\n\n" +
+"I promise you, from now on, I will never repeat this mistake again. Please trust me one last time. 🙇",
+70,
+() => {
+  setTimeout(() => {
+    btn.style.display = "inline-block";
+    btn.innerText = "Maaf kiya jaye? 🥹";
+  }, 6000);
+});
+}
+
+btn.addEventListener("click", step4, { once: true });
+
+function step4() {
+  btn.style.display = "none";
+  typeText(
+"You forgave me, right? 💖\n\n" +
+"I knew it… because your heart is as beautiful as you.\n\n" +
+"I love youuuuu so much 💗💞\n" +
+"Forever and always, only you. 💕",
+70,
+() => {
+  setTimeout(heartBurst, 2500);
+});
+}
+</script>
+
+</body>
+</html>
